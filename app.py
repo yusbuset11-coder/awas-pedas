@@ -1,4 +1,4 @@
-from datetime import date, datetime
+code_content = '''from datetime import date, datetime
 from io import BytesIO
 from pathlib import Path
 import re
@@ -322,7 +322,7 @@ def load_master_kegiatan() -> tuple[list[tuple[str, str]], str]:
 
 
 def is_valid_email(email: str) -> bool:
-    return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email.strip()))
+    return bool(re.match(r"^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", email.strip()))
 
 
 def ensure_registered_file() -> None:
@@ -418,6 +418,18 @@ def sanitize_filename_part(text: str) -> str:
     return cleaned[:40]
 
 
+def _parse_rincian_instrumen(rincian_text: str) -> list[tuple[str, str]]:
+    parts = [p.strip() for p in clean_str(rincian_text).split(";") if p.strip()]
+    parsed: list[tuple[str, str]] = []
+    for p in parts:
+        if ":" in p:
+            indikator, nilai = p.rsplit(":", 1)
+            parsed.append((indikator.strip(), nilai.strip()))
+        else:
+            parsed.append((p, "-"))
+    return parsed
+
+
 def save_user_autosave(email: str, records: list[dict]) -> None:
     AUTOSAVE_DIR.mkdir(parents=True, exist_ok=True)
     target = get_user_autosave_file(email)
@@ -502,7 +514,7 @@ def to_excel_bytes(df: pd.DataFrame, periode_label: str = ALL_MONTHS_OPTION) -> 
         rata_skor = pd.to_numeric(df["Skor"], errors="coerce").mean()
         info_ringkas = (
             f"Bulan: {periode_label}   |   "
-            f"Pengawas: {', '.join(pengawas_unik) if pengawas_unik else '-'}   |   "
+            f"Pengawas: {\x27, \x27.join(pengawas_unik) if pengawas_unik else \x27-\x27}   |   "
             f"Tanggal Unduh: {format_tanggal_indo(date.today())}   |   "
             f"Jumlah Data: {len(df)}   |   "
             f"Rata-rata Skor: {rata_skor:.1f}"
@@ -550,7 +562,7 @@ def to_excel_bytes(df: pd.DataFrame, periode_label: str = ALL_MONTHS_OPTION) -> 
                         cell.font = Font(name="Calibri", size=10, bold=True, color="0F172A")
 
                 text_val = str(cell.value or "")
-                est_lines = max(1, (len(text_val) // 42) + text_val.count("\n") + 1)
+                est_lines = max(1, (len(text_val) // 42) + text_val.count("\\n") + 1)
                 max_lines = max(max_lines, est_lines)
 
             ws.row_dimensions[header_row + 1 + r_offset].height = max(22, min(max_lines * 15, 110))
@@ -600,7 +612,7 @@ def set_cell_margins(cell, top=80, bottom=80, left=110, right=110) -> None:
 def to_word_sekolah_bytes(
     df_sekolah: pd.DataFrame, nama_sekolah: str, periode_label: str = ALL_MONTHS_OPTION
 ) -> bytes:
-    """Membuat dokumen Word (.docx) khusus untuk satu sekolah tanpa rekapitulasi."""
+    """Membuat dokumen Word (.docx) khusus untuk satu sekolah dengan tabel instrumen penilaian."""
     doc = Document()
 
     for section in doc.sections:
@@ -690,7 +702,7 @@ def to_word_sekolah_bytes(
         p_item = doc.add_paragraph()
         p_item.paragraph_format.space_before = Pt(8)
         p_item.paragraph_format.space_after = Pt(4)
-        r_item = p_item.add_run(f"{clean_str(row['Jenis Kegiatan'])} ({tgl_keg_indo})")
+        r_item = p_item.add_run(f"{clean_str(row[\x27Jenis Kegiatan\x27])} ({tgl_keg_indo})")
         r_item.bold = True
         r_item.font.size = Pt(10.5)
         r_item.font.color.rgb = RGBColor(31, 56, 100)
@@ -701,12 +713,10 @@ def to_word_sekolah_bytes(
 
         detail_pairs = [
             ("Uraian Kegiatan", clean_str(row["Uraian Kegiatan"]), True),
-            ("Skor & Predikat", f"{row['Skor']} ({clean_str(row['Predikat'])})", False),
+            ("Skor & Predikat", f"{row[\x27Skor\x27]} ({clean_str(row[\x27Predikat\x27])})", False),
             ("Temuan", temuan_val, True),
             ("Rekomendasi / Tindak Lanjut", rek_val, True),
         ]
-        if rincian_ins:
-            detail_pairs.append(("Instrumen Penilaian", rincian_ins, True))
 
         detail_tbl = doc.add_table(rows=len(detail_pairs), cols=2)
         detail_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -730,6 +740,90 @@ def to_word_sekolah_bytes(
             rk1 = dc1.paragraphs[0].add_run(str(k_val))
             rk1.font.size = Pt(9.5)
 
+        parsed_ins = _parse_rincian_instrumen(rincian_ins)
+        if parsed_ins:
+            p_ins_hdr = doc.add_paragraph()
+            p_ins_hdr.paragraph_format.space_before = Pt(6)
+            p_ins_hdr.paragraph_format.space_after = Pt(3)
+            r_ins_hdr = p_ins_hdr.add_run("Instrumen Penilaian")
+            r_ins_hdr.bold = True
+            r_ins_hdr.font.size = Pt(9.5)
+            r_ins_hdr.font.color.rgb = RGBColor(31, 56, 100)
+
+            ins_tbl = doc.add_table(rows=len(parsed_ins) + 2, cols=3)
+            ins_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+            ins_tbl.style = "Table Grid"
+
+            headers = [("No", Inches(0.55)), ("Indikator Penilaian", Inches(4.95)), ("Skor", Inches(1.3))]
+            hdr_cells = ins_tbl.rows[0].cells
+            for h_idx, (h_text, h_w) in enumerate(headers):
+                hdr_cells[h_idx].width = h_w
+                set_cell_shading(hdr_cells[h_idx], "1F3864")
+                set_cell_margins(hdr_cells[h_idx], top=55, bottom=55, left=80, right=80)
+                hp = hdr_cells[h_idx].paragraphs[0]
+                hp.alignment = WD_ALIGN_PARAGRAPH.CENTER if h_idx != 1 else WD_ALIGN_PARAGRAPH.LEFT
+                hr = hp.add_run(h_text)
+                hr.bold = True
+                hr.font.size = Pt(9)
+                hr.font.color.rgb = RGBColor(255, 255, 255)
+
+            total_diperoleh = 0.0
+            total_maks = 0.0
+            for i_pos, (indikator, nilai_str) in enumerate(parsed_ins, start=1):
+                r_cells = ins_tbl.rows[i_pos].cells
+                r_cells[0].width = Inches(0.55)
+                r_cells[1].width = Inches(4.95)
+                r_cells[2].width = Inches(1.3)
+                bg = "F8FAFC" if i_pos % 2 == 0 else "FFFFFF"
+                for c_cell in r_cells:
+                    set_cell_shading(c_cell, bg)
+                    set_cell_margins(c_cell, top=50, bottom=50, left=80, right=80)
+
+                p0 = r_cells[0].paragraphs[0]
+                p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p0.add_run(str(i_pos)).font.size = Pt(9)
+
+                p1 = r_cells[1].paragraphs[0]
+                p1.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                p1.add_run(indikator).font.size = Pt(9)
+
+                p2 = r_cells[2].paragraphs[0]
+                p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p2.add_run(nilai_str).font.size = Pt(9)
+
+                if "/" in nilai_str:
+                    try:
+                        a_str, b_str = nilai_str.split("/", 1)
+                        total_diperoleh += float(a_str.strip())
+                        total_maks += float(b_str.strip())
+                    except ValueError:
+                        pass
+
+            foot_cells = ins_tbl.rows[-1].cells
+            foot_cells[0].merge(foot_cells[1])
+            foot_cells[0].width = Inches(5.5)
+            foot_cells[2].width = Inches(1.3)
+            for fc in (foot_cells[0], foot_cells[2]):
+                set_cell_shading(fc, "D9E1F2")
+                set_cell_margins(fc, top=55, bottom=55, left=80, right=80)
+
+            pf0 = foot_cells[0].paragraphs[0]
+            pf0.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            rf0 = pf0.add_run("Total Skor Instrumen")
+            rf0.bold = True
+            rf0.font.size = Pt(9)
+
+            pf2 = foot_cells[2].paragraphs[0]
+            pf2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            if total_maks > 0:
+                persen = round((total_diperoleh / total_maks) * 100, 1)
+                rekap_txt = f"{format_skor(total_diperoleh)}/{format_skor(total_maks)} ({persen})"
+            else:
+                rekap_txt = "-"
+            rf2 = pf2.add_run(rekap_txt)
+            rf2.bold = True
+            rf2.font.size = Pt(9)
+
     p_space = doc.add_paragraph()
     p_space.paragraph_format.space_before = Pt(18)
 
@@ -741,7 +835,7 @@ def to_word_sekolah_bytes(
 
     nama_ttd = pengawas_unik[-1] if pengawas_unik else "........................................"
     nip_ttd = nip_unik[-1] if nip_unik else ""
-    baris_nip = f"\nNIP. {nip_ttd}" if nip_ttd else ""
+    baris_nip = f"\\nNIP. {nip_ttd}" if nip_ttd else ""
     tanggal_ttd_indo = (
         format_tanggal_indo(max(tgl_kegiatan_list))
         if tgl_kegiatan_list
@@ -749,8 +843,8 @@ def to_word_sekolah_bytes(
     )
 
     r_ttd = c_right.paragraphs[0].add_run(
-        f"Bangkalan, {tanggal_ttd_indo}\n"
-        f"Pengawas Sekolah,\n\n\n\n"
+        f"Bangkalan, {tanggal_ttd_indo}\\n"
+        f"Pengawas Sekolah,\\n\\n\\n\\n"
         f"{nama_ttd}{baris_nip}"
     )
     r_ttd.font.size = Pt(10)
@@ -773,7 +867,6 @@ if "notif_awas" not in st.session_state:
 
 registered_map = load_registered_pengawas()
 
-# Banner Aplikasi dengan warna khusus & identitas pengembang di bagian paling bawah
 st.markdown(
     """
     <div style="
@@ -812,7 +905,6 @@ st.markdown(
 )
 st.divider()
 
-# Tahap Login / Verifikasi Email Pengawas Terdaftar dari file pengawas_terdaftar.xlsx
 if not st.session_state.active_email_awas:
     st.subheader("Masuk dengan Email Pengawas")
     st.write(
@@ -866,7 +958,6 @@ master_pairs, master_source_label = load_master_kegiatan()
 master_df = pd.DataFrame(master_pairs, columns=["Jenis", "Uraian"])
 jenis_options = list(dict.fromkeys(master_df["Jenis"].tolist())) + [MANUAL_OPTION]
 
-# Form Input
 st.subheader("Form Input Pendampingan / Monitoring")
 st.caption(master_source_label)
 
@@ -894,7 +985,7 @@ jenis_pilihan = st.selectbox(
     options=jenis_options,
     index=0,
     key=f"jenis_kegiatan_select_{email_to_slug(current_email)}_{st.session_state.form_nonce}",
-    help="Pilih jenis kegiatan dari daftar atau pilih '-- Input Manual --' jika kegiatan di luar daftar.",
+    help="Pilih jenis kegiatan dari daftar atau pilih \x27-- Input Manual --\x27 jika kegiatan di luar daftar.",
 )
 
 if jenis_pilihan == MANUAL_OPTION:
@@ -931,7 +1022,6 @@ else:
     else:
         uraian_kegiatan_final = uraian_pilihan
 
-# Instrumen Penilaian otomatis terkoneksi dengan Jenis Kegiatan
 jenis_instrumen_key = jenis_kegiatan_final or MANUAL_OPTION
 butir_instrumen = INSTRUMEN_KEGIATAN.get(jenis_instrumen_key, DEFAULT_INSTRUMEN)
 skor_state_key = f"skor_input_{email_to_slug(current_email)}_{st.session_state.form_nonce}"
@@ -1072,10 +1162,9 @@ else:
 
     st.dataframe(df_hasil[LEGACY_COLUMNS], width="stretch", hide_index=True)
 
-    # Kelola Data: Edit & Hapus Baris
     with st.expander("Edit / Hapus Data Sesi", expanded=False):
         pilihan_baris = [
-            f"Baris {i + 1}: {format_tanggal_indo(row['Tanggal'])} | {row['Nama Sekolah']} | {row['Jenis Kegiatan']} (Skor: {row['Skor']} - {row['Predikat']})"
+            f"Baris {i + 1}: {format_tanggal_indo(row[\x27Tanggal\x27])} | {row[\x27Nama Sekolah\x27]} | {row[\x27Jenis Kegiatan\x27]} (Skor: {row[\x27Skor\x27]} - {row[\x27Predikat\x27]})"
             for i, row in df_hasil.iterrows()
         ]
         baris_dipilih = st.selectbox(
@@ -1193,7 +1282,6 @@ else:
                 st.session_state.notif_awas = f"Baris {idx_kelola + 1} berhasil dihapus!"
                 st.rerun()
 
-    # Menu Unduhan Berjenjang: Pilih Bulan -> Pilih Sekolah -> Unduh
     st.markdown("#### Menu Unduh per Bulan & Sekolah")
     bulan_map: dict[str, str] = {}
     for tgl_item in df_hasil["Tanggal"]:
@@ -1280,3 +1368,11 @@ else:
             mime="text/csv",
             width="stretch",
         )
+'''
+
+with open("app.py", "w", encoding="utf-8") as f:
+    f.write(code_content)
+
+# Validasi sintaks Python
+compile(code_content, "app.py", "exec")
+print("app.py berhasil dibuat dan lolos validasi sintaks.")
