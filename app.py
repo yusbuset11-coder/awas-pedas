@@ -66,6 +66,20 @@ COLUMNS = [
     "Predikat",
     "Temuan",
     "Rekomendasi / Tindak Lanjut",
+    "Rincian Instrumen",
+]
+
+LEGACY_COLUMNS = [
+    "Tanggal",
+    "Nama Pengawas",
+    "NIP",
+    "Nama Sekolah",
+    "Jenis Kegiatan",
+    "Uraian Kegiatan",
+    "Skor",
+    "Predikat",
+    "Temuan",
+    "Rekomendasi / Tindak Lanjut",
 ]
 
 MASTER_KEGIATAN = [
@@ -137,6 +151,118 @@ MASTER_KEGIATAN = [
         "Monitoring Kelulusan",
         "Melakukan monitoring kelulusan peserta didik sesuai arahan dari Dinas Pendidikan Provinsi Jawa Timur",
     ),
+]
+
+INSTRUMEN_KEGIATAN: dict[str, list[tuple[str, str]]] = {
+    "Persiapan Praktik Kinerja": [
+        ("Pemahaman alur pengelolaan kinerja KS", "KS memahami tahapan perencanaan, pelaksanaan, pemantauan, dan evaluasi kinerja."),
+        ("Penyelarasan sasaran dengan mutu sekolah", "Target kinerja KS selaras dengan prioritas peningkatan mutu satuan pendidikan."),
+        ("Kesiapan RHK dan bukti dukung awal", "Rencana Hasil Kerja (RHK) terukur dan rencana pengumpulan bukti dukung jelas."),
+        ("Kualitas diskusi dan komitmen KS", "Dialog berlangsung terbuka dan menghasilkan komitmen tindak lanjut yang nyata."),
+    ],
+    "Observasi Praktik Kinerja": [
+        ("Kesesuaian jadwal dan instrumen observasi", "Observasi dilaksanakan sesuai kesepakatan dengan rubrik/catatan yang terstruktur."),
+        ("Kepemimpinan pembelajaran KS", "KS menunjukkan peran aktif membina iklim belajar dan budaya refleksi guru."),
+        ("Pengelolaan sumber daya & iklim satuan pendidikan", "Lingkungan sekolah kondusif, aman, dan mendukung layanan murid."),
+        ("Objektivitas catatan bukti observasi", "Temuan dicatat berbasis fakta lapangan dan dilengkapi catatan umpan balik."),
+    ],
+    "Tindak Lanjut Praktik Kinerja": [
+        ("Analisis hasil observasi & evaluasi", "KS mengkaji kekuatan serta area pengembangan berdasarkan hasil observasi."),
+        ("Ketepatan rencana perbaikan (RTL)", "Langkah tindak lanjut spesifik, realistis, berbatas waktu, dan ada penanggung jawab."),
+        ("Penguatan kapasitas GTK", "Tindak lanjut mendorong pengembangan kompetensi guru/tendik terkait."),
+        ("Dokumentasi & pemantauan awal", "Progres pelaksanaan tindak lanjut mulai berjalan dan terdokumentasi."),
+    ],
+    "Diskusi Rapor Pendidikan, Penyusunan RKJM, RKT, dan RKAS": [
+        ("Analisis data Rapor Pendidikan", "Identifikasi masalah dan akar masalah merujuk pada indikator Rapor Pendidikan."),
+        ("Penetapan program prioritas", "Program pembenahan tepat sasaran sesuai kebutuhan riil satuan pendidikan."),
+        ("Konsistensi RKJM, RKT, dan RKAS", "Rumusan program, target, jadwal, dan alokasi anggaran saling sinkron."),
+        ("Keterlibatan Tim Pengembang Sekolah (TPS)", "Penyusunan melibatkan KS, guru, komite, dan pemangku kepentingan secara partisipatif."),
+    ],
+    "Pelaksanaan Metode Pendampingan": [
+        ("Ketepatan metode pendampingan", "Metode (coaching, mentoring, fasilitasi, atau konsultasi) sesuai konteks masalah."),
+        ("Identifikasi hambatan pelaksanaan", "Kendala teknis, SDM, maupun administrasi terpetakan secara akurat."),
+        ("Kualitas fasilitasi pemecahan masalah", "Pendampingan menghasilkan alternatif solusi yang aplikatif bagi sekolah."),
+        ("Kemandirian & tindak lanjut sekolah", "Tim sekolah mampu melanjutkan eksekusi program setelah sesi pendampingan."),
+    ],
+    "Unjuk Kerja Kepala Sekolah": [
+        ("Keterkaitan dengan RKAS", "Unjuk kerja mencerminkan program/target yang telah dirumuskan dalam RKAS."),
+        ("Kualitas presentasi & penguasaan substansi", "KS memaparkan capaian, strategi, dan inovasi secara runtut dan berbasis data."),
+        ("Dampak pada warga & layanan sekolah", "Hasil unjuk kerja terukur dan memberi manfaat nyata bagi peserta didik."),
+        ("Respons terhadap umpan balik", "KS mampu menjawab klarifikasi dan merumuskan penguatan lanjutan."),
+    ],
+    "Supervisi Akademik": [
+        ("Kelengkapan perangkat pembelajaran", "Modul ajar/RPP, ATP, silabus, dan prota/prosem tersedia serta relevan."),
+        ("Kualitas observasi kelas", "Pelaksanaan pembelajaran mencerminkan interaksi aktif, diferensiasi, dan media tepat."),
+        ("Ketepatan asesmen pembelajaran", "Instrumen formatif/sumatif selaras dengan tujuan pembelajaran dan CP."),
+        ("Pembinaan & refleksi profesional guru", "Ada diskusi umpan balik konstruktif serta rencana pengembangan guru."),
+    ],
+    "Supervisi Akademik (Pelaksanaan Pembelajaran)": [
+        ("Pembukaan & apersepsi", "Guru mengaitkan tujuan belajar, konteks dunia kerja/SMK, dan kesiapan murid."),
+        ("Ketepatan metode & media ajar", "Strategi dan media mendukung keterlibatan aktif seluruh peserta didik."),
+        ("Pengelolaan kelas & komunikasi", "Suasana kelas kondusif, inklusif, dan manajemen waktu efektif."),
+        ("Penutup & asesmen ketercapaian", "Ada simpulan bersama, cek pemahaman, dan tindak lanjut pembelajaran."),
+    ],
+    "Supervisi Manajerial (KSP)": [
+        ("Kesesuaian struktur & kerangka KSP", "Dokumen KSP memuat analisis karakteristik, visi-misi, tujuan, dan pengorganisasian."),
+        ("Integrasi kurikulum & kebutuhan DUDIKA", "Konten/konsentrasi keahlian selaras dengan capaian dan kebutuhan industri (SMK)."),
+        ("Rencana pembelajaran & asesmen KSP", "Pengaturan beban belajar, P5/kokurikuler, dan kalender pendidikan konsisten."),
+        ("Mekanisme evaluasi & revisi KSP", "Tersedia jadwal peninjauan berkala dan pelibatan pemangku kepentingan."),
+    ],
+    "Monev TKA": [
+        ("Kesiapan administrasi & POS", "SK kepanitiaan, tata tertib, daftar peserta, dan berita acara lengkap."),
+        ("Kesiapan sarana, ruang & teknis", "Perangkat, jaringan, daya cadangan, dan simulasi berjalan baik."),
+        ("Pelaksanaan & integritas asesmen", "Pengawasan tertib, objektif, dan bebas pelanggaran prosedur."),
+        ("Pelaporan & penanganan kendala", "Log kendala tercatat dan ditindaklanjuti sesuai alur pelaporan."),
+    ],
+    "Monev PSAJ": [
+        ("Kepatuhan terhadap POS & regulasi", "Pelaksanaan ujian akhir sesuai ketentuan POS dan jadwal resmi."),
+        ("Kualitas naskah & administrasi ujian", "Kelengkapan soal, kisi-kisi, kartu peserta, dan arsip terkelola aman."),
+        ("Kesiapan teknis & keamanan ruang", "Ruang ujian, pengawas ruang, dan sistem pendukung siap pakai."),
+        ("Evaluasi & dokumentasi hasil", "Rekap kehadiran, berita acara, dan rencana pengolahan nilai tertib."),
+    ],
+    "Monev UKK": [
+        ("Kesesuaian skema & standar kompetensi", "Materi uji selaras dengan konsentrasi keahlian dan standar industri/BNSP."),
+        ("Kesiapan bengkel, alat & bahan", "Sarana praktik, BHP, dan K3 memadai untuk seluruh asesor/asesi."),
+        ("Keterlibatan penguji eksternal / DUDIKA", "Penilaian melibatkan mitra industri atau asesor kompeten sesuai ketentuan."),
+        ("Administrasi & tindak lanjut kelulusan", "Portofolio, nilai praktik, dan rekap sertifikasi terdokumentasi rapi."),
+    ],
+    "Monev MPLS": [
+        ("Kepatuhan regulasi & larangan perpeloncoan", "Seluruh rangkaian kegiatan bebas kekerasan, perundungan, dan pungutan tidak sah."),
+        ("Muatan edukatif & pengenalan lingkungan", "Materi mengenalkan profil sekolah, budaya, tata tertib, dan tata kelola belajar."),
+        ("Kreativitas & kenyamanan peserta didik baru", "Aktivitas ramah anak/remaja, inklusif, dan membangun adaptasi positif."),
+        ("Dokumentasi & evaluasi panitia", "Jadwal, absensi, dan evaluasi harian MPLS tersusun lengkap."),
+    ],
+    "Monev SPMB": [
+        ("Keterbukaan informasi & sosialisasi", "Jalur, syarat, jadwal, dan kuota diinformasikan jelas serta mudah diakses."),
+        ("Kepatuhan prosedur & objektivitas seleksi", "Verifikasi berkas dan penetapan hasil sesuai aturan serta bebas manipulasi."),
+        ("Layanan & sarana pendaftaran", "Alur pendaftaran (daring/luring) tertib dan petugas membantu secara responsif."),
+        ("Pelaporan & arsip pertanggungjawaban", "Rekap pendaftar, daftar ulang, dan berita acara terarsip akuntabel."),
+    ],
+    "Monev Pengendalian Gadget": [
+        ("Keberadaan kebijakan / tata tertib", "Aturan penggunaan gawai di sekolah jelas dan disosialisasikan ke murid & ortu."),
+        ("Mekanisme pengendalian di kelas", "Pengaturan penyimpanan/penggunaan gawai mendukung fokus belajar."),
+        ("Pemanfaatan edukatif yang terkontrol", "Penggunaan gawai untuk pembelajaran terarah dan diawasi guru."),
+        ("Penanganan pelanggaran & pembinaan", "Sanksi/pembinaan bersifat edukatif serta melibatkan BK/orang tua."),
+    ],
+    "Verifikasi Kelulusan": [
+        ("Akurasi data Dapodik peserta didik", "Identitas, rombel, dan status akhir murid sinkron dengan Dapodik."),
+        ("Kelengkapan syarat kelulusan", "Data penyelesaian program, nilai, dan kehadiran memenuhi kriteria."),
+        ("Validasi dokumen pendukung", "Berita acara rapat dewan guru dan bukti kelulusan dapat diverifikasi."),
+        ("Ketepatan waktu & berita acara verifikasi", "Proses verifikasi tuntas tepat jadwal dengan catatan revisi jelas."),
+    ],
+    "Monitoring Kelulusan": [
+        ("Kepatuhan arahan Dinas Pendidikan", "Pengumuman dan tahapan kelulusan mengikuti edaran/arahan Provinsi Jawa Timur."),
+        ("Pengendalian ketertiban pasca-kelulusan", "Ada langkah pencegahan konvoi, vandalisme, atau euforia berlebihan."),
+        ("Kesiapan layanan administrasi alumni", "Kebutuhan surat keterangan lulus, legalisir, dan data tracer terfasilitasi."),
+        ("Pelaporan akhir monitoring", "Laporan rekap kelulusan terkirim tepat waktu dan terdokumentasi."),
+    ],
+}
+
+DEFAULT_INSTRUMEN: list[tuple[str, str]] = [
+    ("Kesesuaian perencanaan & dasar kegiatan", "Ada rencana kerja, sasaran, dan acuan regulasi yang jelas."),
+    ("Keterlibatan warga sekolah", "KS, guru, dan tim terkait berpartisipasi aktif sesuai peran."),
+    ("Kualitas pelaksanaan & bukti dukung", "Kegiatan berjalan tertib dan didukung dokumen/fakta lapangan."),
+    ("Rencana tindak lanjut", "Ada langkah perbaikan terukur, berbatas waktu, dan terdokumentasi."),
 ]
 
 
@@ -296,8 +422,11 @@ def save_user_autosave(email: str, records: list[dict]) -> None:
     AUTOSAVE_DIR.mkdir(parents=True, exist_ok=True)
     target = get_user_autosave_file(email)
     if records:
-        df_save = pd.DataFrame(records)[COLUMNS]
-        df_save.to_csv(target, index=False, encoding="utf-8-sig")
+        df_save = pd.DataFrame(records)
+        for col in COLUMNS:
+            if col not in df_save.columns:
+                df_save[col] = ""
+        df_save[COLUMNS].to_csv(target, index=False, encoding="utf-8-sig")
     elif target.exists():
         target.unlink()
 
@@ -326,6 +455,7 @@ def load_user_autosave(email: str) -> list[dict]:
                     "Predikat": pred_val,
                     "Temuan": clean_str(r.get("Temuan", "")),
                     "Rekomendasi / Tindak Lanjut": clean_str(r.get("Rekomendasi / Tindak Lanjut", "")),
+                    "Rincian Instrumen": clean_str(r.get("Rincian Instrumen", "")),
                 }
             )
         return rows
@@ -437,6 +567,7 @@ def to_excel_bytes(df: pd.DataFrame, periode_label: str = ALL_MONTHS_OPTION) -> 
             "Predikat": 15,
             "Temuan": 36,
             "Rekomendasi / Tindak Lanjut": 38,
+            "Rincian Instrumen": 46,
         }
         for col_idx, col_name in enumerate(df_export.columns, start=1):
             ws.column_dimensions[get_column_letter(col_idx)].width = custom_widths.get(col_name, 20)
@@ -502,12 +633,8 @@ def to_word_sekolah_bytes(
         dict.fromkeys([clean_str(p) for p in df_sekolah["Nama Pengawas"] if clean_str(p)])
     )
     nip_unik = list(dict.fromkeys([clean_str(n) for n in df_sekolah["NIP"] if clean_str(n)]))
-    tgl_kegiatan_list = [
-        parse_date_safe(t) for t in df_sekolah["Tanggal"] if clean_str(t)
-    ]
-    tgl_indo_unik = list(
-        dict.fromkeys([format_tanggal_indo(d_item) for d_item in tgl_kegiatan_list])
-    )
+    tgl_kegiatan_list = [parse_date_safe(t) for t in df_sekolah["Tanggal"] if clean_str(t)]
+    tgl_indo_unik = list(dict.fromkeys([format_tanggal_indo(d_item) for d_item in tgl_kegiatan_list]))
     rata_skor = pd.to_numeric(df_sekolah["Skor"], errors="coerce").mean()
     predikat_rata = get_predikat(float(rata_skor)) if pd.notna(rata_skor) else "-"
 
@@ -570,6 +697,7 @@ def to_word_sekolah_bytes(
 
         temuan_val = clean_str(row["Temuan"]) or "-"
         rek_val = clean_str(row["Rekomendasi / Tindak Lanjut"]) or "-"
+        rincian_ins = clean_str(row.get("Rincian Instrumen", ""))
 
         detail_pairs = [
             ("Uraian Kegiatan", clean_str(row["Uraian Kegiatan"]), True),
@@ -577,6 +705,9 @@ def to_word_sekolah_bytes(
             ("Temuan", temuan_val, True),
             ("Rekomendasi / Tindak Lanjut", rek_val, True),
         ]
+        if rincian_ins:
+            detail_pairs.append(("Instrumen Penilaian", rincian_ins, True))
+
         detail_tbl = doc.add_table(rows=len(detail_pairs), cols=2)
         detail_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         detail_tbl.style = "Table Grid"
@@ -725,7 +856,7 @@ top_col1, top_col2 = st.columns([3, 1])
 with top_col1:
     st.info(f"Akun Terdaftar Aktif: **{current_email}** — Data tersimpan terpisah untuk user ini.")
 with top_col2:
-    if st.button("Ganti Email / Keluar", use_container_width=True):
+    if st.button("Ganti Email / Keluar", width="stretch"):
         st.session_state.active_email_awas = ""
         st.session_state.records = []
         st.session_state.notif_awas = ""
@@ -800,14 +931,49 @@ else:
     else:
         uraian_kegiatan_final = uraian_pilihan
 
+# Instrumen Penilaian otomatis terkoneksi dengan Jenis Kegiatan
+jenis_instrumen_key = jenis_kegiatan_final or MANUAL_OPTION
+butir_instrumen = INSTRUMEN_KEGIATAN.get(jenis_instrumen_key, DEFAULT_INSTRUMEN)
+skor_state_key = f"skor_input_{email_to_slug(current_email)}_{st.session_state.form_nonce}"
+if skor_state_key not in st.session_state:
+    st.session_state[skor_state_key] = 80.0
+
+ringkasan_instrumen_parts: list[str] = []
+with st.expander(f"📋 Instrumen Penilaian — {jenis_instrumen_key}", expanded=True):
+    st.caption("Skala per butir: 0 = Belum Ada, 1 = Kurang, 2 = Cukup, 3 = Baik, 4 = Sangat Baik.")
+    nilai_butir: list[int] = []
+    for idx_b, (indikator, ket) in enumerate(butir_instrumen):
+        c_desk, c_skor = st.columns([4, 1])
+        with c_desk:
+            st.markdown(f"**{idx_b + 1}. {indikator}**")
+            st.caption(ket)
+        with c_skor:
+            val_b = st.selectbox(
+                f"Nilai {idx_b + 1}",
+                options=[0, 1, 2, 3, 4],
+                index=3,
+                key=f"ins_{email_to_slug(current_email)}_{st.session_state.form_nonce}_{jenis_instrumen_key}_{idx_b}",
+                label_visibility="collapsed",
+            )
+            nilai_butir.append(val_b)
+            ringkasan_instrumen_parts.append(f"{indikator}: {val_b}/4")
+
+    skor_hitung = round((sum(nilai_butir) / (len(nilai_butir) * 4)) * 100, 1)
+    c_info, c_btn = st.columns([3, 1])
+    with c_info:
+        st.info(f"Skor Hitung Instrumen: **{skor_hitung}** ({get_predikat(skor_hitung)})")
+    with c_btn:
+        if st.button("Terapkan Skor", width="stretch"):
+            st.session_state[skor_state_key] = float(skor_hitung)
+            st.rerun()
+
 skor_input = st.number_input(
     "Skor (Puluhan, 0 - 100)",
     min_value=0.0,
     max_value=100.0,
-    value=80.0,
     step=1.0,
-    help="Ketik nilai skor secara manual dalam skala puluhan (0 - 100), misalnya 80 atau 85.5.",
-    key=f"skor_input_{email_to_slug(current_email)}_{st.session_state.form_nonce}",
+    help="Ketik nilai skor secara manual dalam skala puluhan (0 - 100), atau terapkan dari Instrumen di atas.",
+    key=skor_state_key,
 )
 predikat_otomatis = get_predikat(skor_input)
 st.caption(
@@ -831,9 +997,9 @@ rekomendasi = st.text_area(
 
 col_btn1, col_btn2 = st.columns([1, 1])
 with col_btn1:
-    simpan_klik = st.button("Simpan ke Daftar Sesi", type="primary", use_container_width=True)
+    simpan_klik = st.button("Simpan ke Daftar Sesi", type="primary", width="stretch")
 with col_btn2:
-    reset_klik = st.button("Reset Data Sesi Ini", use_container_width=True)
+    reset_klik = st.button("Reset Data Sesi Ini", width="stretch")
 
 if reset_klik:
     st.session_state.records = []
@@ -872,6 +1038,7 @@ if simpan_klik:
                 "Predikat": get_predikat(float(skor_bersih)),
                 "Temuan": temuan.strip(),
                 "Rekomendasi / Tindak Lanjut": rekomendasi.strip(),
+                "Rincian Instrumen": "; ".join(ringkasan_instrumen_parts),
             }
         )
         save_user_autosave(current_email, st.session_state.records)
@@ -891,7 +1058,11 @@ st.caption("Data tersimpan otomatis ke file cadangan lokal per akun email sehing
 if not st.session_state.records:
     st.info("Belum ada catatan pada sesi ini. Isi form di atas lalu klik **Simpan ke Daftar Sesi**.")
 else:
-    df_hasil = pd.DataFrame(st.session_state.records)[COLUMNS]
+    df_hasil = pd.DataFrame(st.session_state.records)
+    for col in COLUMNS:
+        if col not in df_hasil.columns:
+            df_hasil[col] = ""
+    df_hasil = df_hasil[COLUMNS]
 
     m1, m2, m3 = st.columns(3)
     m1.metric("Jumlah Catatan", len(df_hasil))
@@ -899,7 +1070,7 @@ else:
     rata_skor = pd.to_numeric(df_hasil["Skor"], errors="coerce").mean()
     m3.metric("Rata-rata Skor", f"{rata_skor:.1f}" if pd.notna(rata_skor) else "-")
 
-    st.dataframe(df_hasil, use_container_width=True, hide_index=True)
+    st.dataframe(df_hasil[LEGACY_COLUMNS], width="stretch", hide_index=True)
 
     # Kelola Data: Edit & Hapus Baris
     with st.expander("Edit / Hapus Data Sesi", expanded=False):
@@ -915,7 +1086,9 @@ else:
         idx_kelola = pilihan_baris.index(baris_dipilih)
         data_edit = st.session_state.records[idx_kelola]
 
-        with st.form(key=f"form_edit_baris_{email_to_slug(current_email)}_{idx_kelola}_{st.session_state.edit_nonce}"):
+        with st.form(
+            key=f"form_edit_baris_{email_to_slug(current_email)}_{idx_kelola}_{st.session_state.edit_nonce}"
+        ):
             e_col1, e_col2 = st.columns(2)
             with e_col1:
                 edit_tgl = st.date_input(
@@ -963,15 +1136,20 @@ else:
                 value=clean_str(data_edit.get("Rekomendasi / Tindak Lanjut", "")),
                 height=85,
             )
+            edit_rincian_ins = st.text_area(
+                "Rincian Instrumen",
+                value=clean_str(data_edit.get("Rincian Instrumen", "")),
+                height=65,
+            )
 
             f_col1, f_col2 = st.columns(2)
             with f_col1:
                 simpan_edit_klik = st.form_submit_button(
-                    "💾 Simpan Perubahan", type="primary", use_container_width=True
+                    "💾 Simpan Perubahan", type="primary", width="stretch"
                 )
             with f_col2:
                 hapus_baris_klik = st.form_submit_button(
-                    "🗑️ Hapus Baris Ini", use_container_width=True
+                    "🗑️ Hapus Baris Ini", width="stretch"
                 )
 
             if simpan_edit_klik:
@@ -1001,6 +1179,7 @@ else:
                         "Predikat": get_predikat(float(skor_bersih_edit)),
                         "Temuan": edit_temuan.strip(),
                         "Rekomendasi / Tindak Lanjut": edit_rekomendasi.strip(),
+                        "Rincian Instrumen": edit_rincian_ins.strip(),
                     }
                     save_user_autosave(current_email, st.session_state.records)
                     st.session_state.edit_nonce += 1
@@ -1083,7 +1262,7 @@ else:
             data=to_word_sekolah_bytes(df_sekolah_bulan, sekolah_word, bulan_terpilih),
             file_name=nama_file_word,
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            use_container_width=True,
+            width="stretch",
         )
     with dl_col2:
         st.download_button(
@@ -1091,7 +1270,7 @@ else:
             data=to_excel_bytes(df_bulan, bulan_terpilih),
             file_name=nama_file_excel,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            use_container_width=True,
+            width="stretch",
         )
     with dl_col3:
         st.download_button(
@@ -1099,5 +1278,5 @@ else:
             data=df_bulan.to_csv(index=False).encode("utf-8-sig"),
             file_name=nama_file_csv,
             mime="text/csv",
-            use_container_width=True,
+            width="stretch",
         )
